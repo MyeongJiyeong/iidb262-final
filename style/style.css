@@ -1,0 +1,602 @@
+/* =====================================================
+   0. 변수
+   ===================================================== */
+:root {
+  --ink: #14183d; /* 아주 짙은 남색 */
+  --bg: #fff;
+  --pad: clamp(1rem, 3vmin, 2.5rem); /* 포스터 안쪽 여백 */
+  --top-line: 1.5vh; /* 데스크톱 윗줄 요소(한글 제목·메타·카운트다운)를 내리는 거리 */
+}
+
+/* 색을 부드럽게 바꾸려고 색 타입으로 등록
+   → 마우스를 대면 색이 '스르륵' 바뀜 */
+@property --c1 {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: white;
+}
+@property --c2 {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: white;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 브라우저 기본 바깥 여백(8px)을 없애 포스터가 화면 끝까지 닿게 */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* 브라우저 기본 여백 지우기 (제목·문단·목록)
+   → 간격은 아래에서 gap으로 직접 정함 */
+h1,
+h2,
+p,
+ul,
+dl,
+dt,
+dd {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard", "Inter", "Noto Sans CJK KR", sans-serif;
+  word-break: keep-all;
+  overflow-x: hidden;
+}
+
+/* =====================================================
+   1. 포스터 골조: 화면 한 장 = 포스터 한 장
+      데스크톱 12칸 × 8줄 Grid
+   ===================================================== */
+.poster {
+  --cx: 0.62; /* 빛의 중심 x (비율) */
+  --cy: 0.42; /* 빛의 중심 y (비율) */
+  position: relative;
+  height: 100svh; /* 데스크톱: 화면 한 장에 딱 맞게 고정 (스크롤 없음) */
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  gap: 1.5vmin;
+  padding: var(--pad);
+}
+
+/* 글자들: 빛 위에 올라오되, 마우스는 아래 빛에 닿게 함 */
+.headline,
+.title-ko,
+.slogan,
+.countdown,
+.program,
+.dates,
+.meta {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ----- 메인 타이틀: 아래쪽에 가로로 크게 (2줄) ----- */
+.headline {
+  grid-column: 1 / 11;
+  grid-row: 6 / 9;
+  align-self: end;
+  margin-bottom: calc(var(--pad) * -0.35); /* 아래 끝에 더 가깝게 */
+  font-size: min(17vh, 11vw);
+  font-weight: 500;
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+}
+.headline span {
+  display: block;
+}
+.headline .hl-1,
+.headline .hl-2 {
+  display: inline;
+} /* FIRST LIGHT를 한 줄로 */
+
+/* ----- 한글 제목: 왼쪽 위 ----- */
+.title-ko {
+  grid-column: 1 / 6;
+  grid-row: 1 / 3;
+  font-size: min(4.4vh, 2.6vw);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  margin-top: calc(var(--top-line) - 0.08em); /* 메타·카운트다운과 윗선 맞춤 */
+}
+
+/* ----- 슬로건: 스티커처럼 기울어진 채 흔들림 ----- */
+.slogan {
+  grid-column: 9 / 11;
+  grid-row: 4 / 5;
+  justify-self: center;
+  align-self: center;
+  padding: 0.5em 0.8em;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: min(2.4vh, 1.4vw);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  rotate: -8deg;
+  animation: wobble 2.4s ease-in-out infinite alternate;
+}
+@keyframes wobble {
+  to {
+    rotate: 4deg;
+    scale: 1.08;
+  }
+}
+
+/* ----- 세로 글자: 카운트다운 띠 ----- */
+.countdown {
+  grid-column: 10 / 11;
+  grid-row: 1 / 5;
+  justify-self: end;
+  align-self: start;
+  margin-top: var(--top-line); /* 한글 제목·메타와 윗선 맞춤 */
+  writing-mode: vertical-rl; /* 위에서 아래로 세로쓰기 */
+  font-size: min(1.6vh, 1vw);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* ----- 프로그램: 박스 없이 투명하게, 세로선으로 구분 ----- */
+.program {
+  grid-column: 1 / 5;
+  grid-row: 3 / 6;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1em; /* 제목·목록·소개글 사이 여백 */
+  padding: 0.4em 0 0.4em 1.4em;
+  border-left: 3px solid var(--ink);
+  font-size: min(2.3vh, 1.35vw);
+  text-shadow:
+    0 0 0.4em #fff,
+    0 0 0.8em #fff; /* 빛 위에서도 읽히게 */
+}
+.program h2 {
+  font-size: 1.1em;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.program ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55em; /* 일정 줄 사이 여백 */
+  font-weight: 700;
+}
+.program li {
+  display: flex;
+  gap: 1.4em;
+}
+.program li span {
+  min-width: 3.5em;
+  font-weight: 400;
+}
+.program p {
+  max-width: 32ch;
+  line-height: 1.6;
+}
+
+/* ----- 날짜: 오른쪽 끝에 세로로 크게 ----- */
+.dates {
+  grid-column: 11 / 13;
+  grid-row: 1 / 9;
+  justify-self: end;
+  writing-mode: vertical-rl;
+  font-size: min(10vh, 7vw); /* 화면 높이 안에 들어가는 크기 */
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* ----- 메타 정보: 오른쪽 위, Flex로 2×2 ----- */
+.meta {
+  grid-column: 6 / 11;
+  grid-row: 1 / 3;
+  justify-self: end; /* 오른쪽 카운트다운 쪽으로 붙임 */
+  align-self: start;
+  margin: var(--top-line) 5.5vw 0 0; /* 위: 윗선 맞춤 / 오른쪽: 카운트다운과 간격 */
+  display: grid;
+  grid-template-columns: auto auto; /* 2×2 */
+  gap: 0.9em 2.5em;
+  line-height: 1.3;
+  font-size: min(1.75vh, 1vw);
+  text-shadow:
+    0 0 0.4em #fff,
+    0 0 0.8em #fff;
+}
+.meta dt {
+  font-weight: 800;
+}
+.meta dd {
+  margin: 0;
+}
+
+/* =====================================================
+   2. 빛
+      .rays     : 빛줄기 (살짝 흐림)
+      .sparkles : 바깥으로 흘러가는 반짝이 점
+      .beams    : 글자 위로 지나가는 빛 (맨 위)
+
+      ※ 세 레이어 모두 포스터보다 15vmax씩 크게 잡고(inset 음수)
+        밖으로 나간 부분은 잘라냄(overflow: hidden)
+        → 가장자리에 하얀 테두리가 안 생기고, 흐림 계산도 가벼워짐
+      ※ 빛의 중심 --cx, --cy 는 0~1 사이 비율 (0.62 = 62%)
+   ===================================================== */
+.rays,
+.sparkles,
+.beams {
+  --ext: 15vmax; /* 포스터 밖으로 더 잡는 여유 */
+  position: absolute;
+  inset: calc(var(--ext) * -1);
+  overflow: hidden;
+  pointer-events: none;
+  /* 빛의 중심 위치 (레이어 기준 px로 환산) */
+  --x0: calc(var(--ext) + (100% - var(--ext) * 2) * var(--cx));
+  --y0: calc(var(--ext) + (100% - var(--ext) * 2) * var(--cy));
+}
+
+/* 빛줄기 레이어: 한 번 그린 뒤로는 레이어째 천천히 흔들리기만 함 (가벼움) */
+.rays {
+  z-index: 1;
+  filter: blur(0.25vmax); /* 가장자리를 살짝 부드럽게 */
+  pointer-events: auto;
+  will-change: transform;
+  transform-origin: var(--x0) var(--y0);
+  animation: sway 12s ease-in-out infinite alternate;
+}
+.sparkles {
+  z-index: 1;
+  will-change: transform;
+  transform-origin: var(--x0) var(--y0);
+  animation: sway 12s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    rotate: -2deg;
+  }
+  to {
+    rotate: 2deg;
+  }
+}
+
+.ray {
+  position: absolute;
+  left: var(--x0);
+  top: var(--y0);
+  width: var(--len);
+  height: var(--h);
+  transform-origin: 0 50%;
+  translate: 0 -50%;
+  rotate: var(--a);
+  /* 꼭짓점은 중심, 끝은 --t ~ --b 사이 (줄기마다 기울기가 달라 불규칙해 보임)
+     끝은 화면 밖까지 뻗어서 잘린 모서리가 안 보임 */
+  clip-path: polygon(0 50%, 100% var(--t, 0%), 100% var(--b, 100%));
+  /* 중심은 하얗게 → 첫 색(--c1) → 둘째 색(--c2)으로 부드럽게 바뀜
+     (색 위치는 vmax 단위라 화면 크기와 상관없이 화면 안에서 보임) */
+  background: linear-gradient(
+    to right,
+    transparent 0,
+    #fff 3vmax,
+    var(--c1) var(--m, 20vmax),
+    var(--c2) calc(var(--m, 20vmax) + 32vmax),
+    var(--c2) 100%
+  );
+  opacity: 0.9;
+  transition:
+    --c1 0.8s ease,
+    --c2 0.8s ease,
+    opacity 0.6s ease;
+  /* 처음에 중심에서 차례로 뻗어 나옴 */
+  animation: shoot 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--r, 0) * 0.06s);
+  cursor: pointer;
+}
+
+@keyframes shoot {
+  from {
+    scale: 0 0.4;
+    opacity: 0;
+  }
+}
+
+/* 마우스를 대면(또는 터치해서 .lit): 새해 첫 해 같은 일출색으로 */
+.ray:hover,
+.ray.lit {
+  --c1: #ffd66b;
+  --c2: #ff6f91;
+  opacity: 1;
+}
+
+/* ----- 글자 위로 지나가는 빛: 하얗게 빛나는 결 ----- */
+.beams {
+  z-index: 3; /* 글자보다 위 */
+}
+.beam {
+  --len: 160vmax;
+  --h: 8vmax;
+  --t: 0%;
+  --b: 100%;
+  background: linear-gradient(
+    to right,
+    transparent 0,
+    #fff 15%,
+    #fff6d8 45%,
+    #ffd6f0 70%,
+    transparent 100%
+  );
+  /* 흐림 대신 마스크로 양옆 가장자리를 부드럽게 (훨씬 가벼움) */
+  mask: linear-gradient(
+    to bottom,
+    transparent 15%,
+    #000 45%,
+    #000 55%,
+    transparent 85%
+  );
+  opacity: 0;
+  cursor: default;
+  will-change: rotate, opacity;
+  animation: sweep 9s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+@keyframes sweep {
+  0% {
+    rotate: var(--from);
+    opacity: 0;
+  }
+  5% {
+    opacity: 0.9;
+  }
+  32% {
+    opacity: 0.9;
+  }
+  38% {
+    rotate: var(--to);
+    opacity: 0;
+  }
+  100% {
+    rotate: var(--to);
+    opacity: 0;
+  }
+}
+
+/* ----- 바깥으로 흘러가는 반짝이 점 ----- */
+.dots {
+  position: absolute;
+  left: var(--x0);
+  top: var(--y0);
+  width: 140vmax;
+  height: 1.6vmax;
+  transform-origin: 0 50%;
+  translate: 0 -50%;
+  rotate: var(--a);
+  background: radial-gradient(circle, #fff 0 30%, transparent 42%) 0 50% /
+    1.6vmax 1.6vmax repeat-x;
+  filter: drop-shadow(0 0 0.5vmax #fff);
+  mask: linear-gradient(
+    to right,
+    transparent 6%,
+    #000 16%,
+    #000 40%,
+    transparent 58%
+  );
+  opacity: 0.9;
+  pointer-events: none;
+  animation: flow 1.6s linear infinite;
+}
+@keyframes flow {
+  to {
+    background-position-x: 1.6vmax;
+  }
+}
+
+/* =====================================================
+   3. 반응형 ① 태블릿 (1024px 이하): 6칸
+      제목이 위로 올라가 3줄, 한글 제목은 세로쓰기
+   ===================================================== */
+@media (max-width: 1024px) {
+  /* 줄: 제목 / (빈 공간) / 카운트다운·스티커 / 프로그램·메타 / 날짜
+     → 제목 아래 내용이 전부 아래쪽으로 내려가 붙음 */
+  .poster {
+    --cx: 0.74; /* 정중앙을 피해 오른쪽 위로 */
+    --cy: 0.38;
+    height: auto; /* 태블릿·모바일은 내용만큼 */
+    min-height: 100svh;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: auto 1fr auto auto auto;
+    row-gap: 1vh;
+  }
+
+  .headline {
+    grid-column: 1 / 6;
+    grid-row: 1;
+    align-self: start;
+    margin-top: -0.06em; /* 한글 제목과 윗선 맞춤 */
+    font-size: min(13.5vh, 24vw);
+  }
+  .headline .hl-1,
+  .headline .hl-2 {
+    display: block;
+  } /* 3줄로 */
+
+  .title-ko {
+    grid-column: 6 / 7;
+    grid-row: 1 / 4; /* 카운트다운 줄까지 내려와도 됨 → 세로 공간 절약 */
+    justify-self: end;
+    align-self: start;
+    margin-top: 0;
+    writing-mode: vertical-rl;
+    font-size: min(3.4vh, 4.5vw);
+  }
+  .countdown {
+    grid-column: 1 / 5;
+    grid-row: 3;
+    justify-self: start;
+    align-self: center;
+    margin-top: 0;
+    writing-mode: horizontal-tb; /* 태블릿에서는 가로로 */
+    font-size: min(1.5vh, 2vw);
+  }
+  .slogan {
+    grid-column: 4 / 6;
+    grid-row: 3;
+    justify-self: end;
+    font-size: min(1.9vh, 2.6vw);
+  }
+  .program {
+    grid-column: 1 / 5;
+    grid-row: 4;
+    gap: 1em;
+    padding-block: 0.3em;
+    font-size: min(1.9vh, 2.5vw);
+  }
+  .program p {
+    max-width: none;
+  } /* 넓게 써서 두 줄로 */
+  .meta {
+    grid-column: 5 / 7;
+    grid-row: 4;
+    align-self: end;
+    justify-self: end;
+    grid-template-columns: auto; /* 한 줄에 하나씩 */
+    gap: 0.7em;
+    margin: 0;
+    font-size: min(1.6vh, 2.1vw);
+  }
+  .dates {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    justify-self: start;
+    writing-mode: horizontal-tb; /* 날짜도 가로로 */
+    margin-bottom: calc(
+      var(--pad) * -1.1
+    ); /* 아래 끝에 더 가깝게 → 위 덩어리도 같이 내려감 */
+    font-size: min(9vh, 14.5vw);
+  }
+}
+
+/* =====================================================
+   4. 반응형 ② 모바일 (600px 이하): 4칸
+      제목이 왼쪽에 세로로 서고, 나머지는 오른쪽 기둥에
+   ===================================================== */
+@media (max-width: 600px) {
+  .poster {
+    --cx: 0.64;
+    --cy: 0.42;
+    /* 2칸: 왼쪽(제목) / 오른쪽(내용 폭만큼, 오른쪽 끝에 붙음) */
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr auto auto auto;
+    row-gap: 3.4vh; /* 프로그램·날짜·메타 사이 여유 */
+  }
+
+  /* 제목: 왼쪽 아래에 세로로 */
+  .headline {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: end;
+    justify-self: start;
+    writing-mode: vertical-rl;
+    rotate: 180deg; /* 아래에서 위로 읽히게 뒤집기 */
+    margin-left: calc(var(--pad) * 0.15); /* 왼쪽 가장자리에서 띄움 */
+    line-height: 0.8;
+    font-size: min(12.2vh, 24vw);
+  }
+  .headline .hl-1,
+  .headline .hl-2 {
+    display: inline;
+  } /* FIRST LIGHT / DDP 두 줄 */
+
+  /* 오른쪽 기둥 (한글 제목·프로그램·날짜·메타)
+     → 왼쪽 정렬 그대로, 기둥 전체가 오른쪽 끝에 붙음 (왼쪽 시작선도 하나로 맞음) */
+  .title-ko,
+  .program,
+  .dates,
+  .meta {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .title-ko {
+    grid-row: 1;
+    writing-mode: horizontal-tb;
+    margin-top: 0;
+    font-size: min(2.6vh, 5.2vw);
+  }
+  /* 스티커는 왼쪽 칸, 세로 카운트다운은 오른쪽 칸 → 겹치지 않음 */
+  .slogan {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    align-self: start;
+    font-size: min(2vh, 4vw);
+    rotate: -14deg;
+  }
+  .countdown {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    align-self: end;
+    margin-top: 0;
+    writing-mode: vertical-rl; /* 모바일에서는 다시 세로로 */
+    letter-spacing: 0.2em;
+    font-size: min(1.4vh, 2.8vw);
+  }
+  .program {
+    grid-row: 3;
+    gap: 1em;
+    font-size: min(1.6vh, 3.2vw);
+  }
+  .program p {
+    display: none;
+  } /* 좁은 화면에서는 소개글 숨김 */
+  .dates {
+    grid-row: 4;
+    margin-bottom: 0; /* 태블릿에서 준 음수 여백을 모바일에서는 취소 */
+    font-size: min(4.6vh, 9.5vw);
+  }
+  .dates span {
+    display: block;
+  } /* 날짜를 두 줄로 */
+  .meta {
+    grid-row: 5;
+    grid-template-columns: auto; /* 한 줄에 하나씩 */
+    gap: 1em;
+    margin: 0;
+    line-height: 1.4;
+    font-size: min(1.5vh, 3vw);
+  }
+}
+
+/* =====================================================
+   5. 움직임 줄이기 설정 배려
+   ===================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .rays,
+  .sparkles,
+  .ray,
+  .dots,
+  .slogan {
+    animation: none;
+  }
+  .beam {
+    display: none;
+  }
+}
